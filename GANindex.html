@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAN Practice Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, serious exam room; encouraging, never cute.
+   IDEA: a machine-scored answer sheet: printed green rules, pencil bubbles, a proctor's clock.
+   PICTURE: the live bubble grid plus drawn diagrams (gears, levers, folded paper) for each item.
+   COLOUR and TYPE: answer-sheet green on white paper, graphite ink, pencil-yellow accent; Archivo + IBM Plex Sans.
+   LAYOUT: one centred sheet; sticky clock bar; passage beside questions on wide screens, stacked on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#101613);--paper:light-dark(#ffffff,#18201b);--ink:light-dark(#1c2420,#e6ece8);--mute:light-dark(#5b6a62,#9fb0a6);--line:light-dark(#cfe0d5,#2c3a32);--green:light-dark(#1d7a4c,#5cc690);--greenbg:light-dark(#e6f3ec,#1d2c24);--pencil:#f3c316;--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fdecea,#3a1d1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,50px);font-weight:800}h2{font-size:24px;font-weight:800}h3{font-size:18px;font-weight:600}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,14px)}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px);box-shadow:0 1px 0 var(--line),0 12px 30px -24px #000}
+.rule{border-top:2px solid var(--green);margin:18px 0}
+.mute{color:var(--mute)}.small{font-size:14px}
+button{font:600 16px "IBM Plex Sans",system-ui,sans-serif;border-radius:10px;border:2px solid var(--green);min-height:44px;padding:8px 18px;cursor:pointer;background:var(--paper);color:var(--green)}
+button.pri{background:var(--green);color:var(--paper)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.opt:focus-within,a:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:20px 0}
+.sec{border:2px solid var(--line);border-radius:12px;padding:14px;background:var(--greenbg);display:flex;flex-direction:column;gap:6px}
+.sec b{font:800 28px Archivo,sans-serif;color:var(--green)}
+.sec button{margin-top:auto;min-height:40px;padding:6px 12px;font-size:15px}
+ul.rules{padding-left:20px;margin:10px 0}ul.rules li{margin:4px 0}
+.bar{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:10px max(4vw,14px)}
+.bar .in{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.clock{font:800 26px Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock.low{color:var(--pencil)}
+.bar button{border-color:#fff;color:#fff;background:transparent;min-height:40px;padding:6px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;margin:12px 0}
+.cell{display:flex;align-items:center;justify-content:center;gap:4px;height:44px;border:1.5px solid var(--line);border-radius:22px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;color:var(--mute);background:var(--paper);cursor:pointer;padding:0}
+.cell.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cell.cur{outline:3px solid var(--pencil);outline-offset:1px}
+.cell.flag::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--pencil)}
+.test{display:grid;gap:18px}
+.test.read{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+.passage{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+.passage p{margin:0 0 12px}
+.q{font-size:18px;font-weight:500;margin:6px 0 14px}
+.fig{margin:6px 0 14px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);overflow-x:auto}
+.fig svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.opts.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.opt{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;cursor:pointer;min-height:52px;background:var(--paper);position:relative}
+.pics .opt{flex-direction:column;margin:0;padding:10px 6px}
+.pics .opt svg{width:84px;height:84px}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.bub{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--green);display:grid;place-items:center;font:700 13px "IBM Plex Sans",system-ui,sans-serif;color:var(--green)}
+.opt.sel{border-color:var(--ink)}.opt.sel .bub{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tag{display:inline-block;font-size:13px;color:var(--green);background:var(--greenbg);border-radius:20px;padding:2px 10px}
+.study{display:inline-flex;align-items:center;min-height:36px;font-size:14px;font-weight:600;color:#1c2420;background:var(--pencil);border-radius:20px;padding:6px 14px;text-decoration:none}.study:hover{text-decoration:underline}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:14px}
+.modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:9;padding:16px}
+.modal .sheet{max-width:440px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:16px 0}
+.big{font:800 clamp(34px,6vw,52px) Archivo,sans-serif;color:var(--green);line-height:1}
+.tr{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.meter{height:14px;background:var(--greenbg);border-radius:7px;overflow:hidden}.meter i{display:block;height:100%;background:var(--green)}
+.meter i.weak{background:var(--bad)}
+.tr span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rev{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.rev.wrong{border-color:var(--bad);background:var(--badbg)}
+.rev .fig svg{max-height:200px}
+.ok{color:var(--green);font-weight:600}.no{color:var(--bad);font-weight:600}
+svg text{font-family:"IBM Plex Sans",system-ui,sans-serif}
+@media(max-width:820px){.test.read{grid-template-columns:1fr}.passage{position:static;max-height:none}}
+@media(max-width:520px){.tr{grid-template-columns:1fr 3.5em}.tr .meter{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.cell,.opt{transition:background .15s,border-color .15s}}
+</style></head><body>
+<div id="app"><div class="wrap"><div class="sheet"><h1>GAN Practice Test</h1><p class="mute">Loading…</p></div></div></div>
+<script>
+{
+const READ=[{"title": "Safety", "paras": ["Workplace injuries cost American employers billions of dollars every year in medical bills, lost work time and insurance. For much of the twentieth century, safety rules varied widely from state to state. In 1970, Congress passed the Occupational Safety and Health Act, which created OSHA. The agency sets safety standards, inspects workplaces and can fine employers who break the rules. Today most employers treat safety as part of the cost of doing business."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Before 1970, safety rules in the United States were", "opts": ["the same in every state", "different from one state to another", "enforced by OSHA", "written by insurance companies"], "ans": 1, "why": "The passage says safety rules 'varied widely from state to state' before OSHA."}, {"topic": "Purpose and cause", "skill": "reading comprehension cause and effect", "prompt": "One power OSHA has is to", "opts": ["build new workplaces", "pay workers' medical bills", "fine employers who break the rules", "set state tax rates"], "ans": 2, "why": "OSHA 'can fine employers who break the rules.'"}]}, {"title": "Grounding", "paras": ["The third, rounded prong on a household plug connects the metal case of an appliance to the building's grounding system. If a loose wire touches the case, the case becomes energized. The ground wire gives that stray current an easy path away from the person touching it. The rush of current also trips the breaker, cutting off power in a fraction of a second."], "qs": [{"topic": "Purpose and cause", "skill": "reading comprehension cause and effect", "prompt": "The main purpose of the third prong is to", "opts": ["make the appliance run faster", "protect the person using the appliance", "save electricity", "hold the plug in the outlet"], "ans": 1, "why": "The ground path keeps stray current away from the person."}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "When a fault sends current through the ground wire, the breaker", "opts": ["stays on", "trips and cuts off power", "makes the case energized", "sends current to the user"], "ans": 1, "why": "The rush of current 'trips the breaker, cutting off power.'"}]}, {"title": "Ladders", "paras": ["Falls from ladders send thousands of workers to the hospital each year. Most of these falls happen because the ladder was damaged, set up at the wrong angle or used for a job it was not meant for. A ladder should be inspected before each use. Any ladder with cracked rails or loose rungs should be tagged and taken out of service. For electrical work, only fiberglass ladders should be used, because metal conducts electricity."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "According to the passage, many ladder falls are caused by", "opts": ["bad weather", "ladders that are damaged or set up wrong", "workers who are too tall", "new ladders"], "ans": 1, "why": "Falls happen when the ladder 'was damaged, set up at the wrong angle or used for a job it was not meant for.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Fiberglass ladders are used for electrical work because", "opts": ["they are cheaper", "they are lighter", "metal ladders conduct electricity", "they never need inspection"], "ans": 2, "why": "The passage says 'metal conducts electricity.'"}]}, {"title": "Fiber optics", "paras": ["A fiber optic cable carries information as pulses of light. The center of the cable is a glass strand called the core, often thinner than a human hair. A second layer of glass, the cladding, surrounds the core and reflects light back into it. Because fiber carries light instead of electricity, it is not affected by interference from nearby motors or power lines."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "The layer that reflects light back into the core is called the", "opts": ["jacket", "cladding", "coating", "connector"], "ans": 1, "why": "'The cladding surrounds the core and reflects light back into it.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Fiber is not affected by electrical interference because it", "opts": ["is buried underground", "carries light instead of electricity", "is made of copper", "is very thick"], "ans": 1, "why": "The passage gives this exact reason."}]}, {"title": "Heat", "paras": ["Working in high heat puts serious strain on the body. Workers who are new to hot conditions are at the greatest risk, because the body needs one to two weeks to adjust. Early signs of heat exhaustion include heavy sweating, dizziness and nausea. If the body keeps heating up, heat stroke can follow, which is a medical emergency. Water, rest and shade are the simplest ways to prevent heat illness."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "The workers at greatest risk from heat are those who", "opts": ["are new to hot conditions", "work indoors", "drink a lot of water", "are older than fifty"], "ans": 0, "why": "'Workers who are new to hot conditions are at the greatest risk.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Heat stroke is described as", "opts": ["a minor problem", "an early sign of exhaustion", "a medical emergency", "a type of dizziness"], "ans": 2, "why": "The passage calls heat stroke 'a medical emergency.'"}]}, {"title": "Telegraph", "paras": ["In the 1850s, a message between London and New York traveled by ship and took about ten days. In 1858, a telegraph cable was laid across the floor of the Atlantic Ocean, and the two continents could exchange messages in minutes. Within about three weeks the cable failed, because engineers had sent too much voltage through it. A stronger cable laid in 1866 worked reliably."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Before the cable, a message between London and New York took about", "opts": ["ten minutes", "ten hours", "ten days", "three weeks"], "ans": 2, "why": "It 'took about ten days' by ship."}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "The 1858 cable failed because", "opts": ["a ship cut it", "too much voltage was sent through it", "it was too short", "no one used it"], "ans": 1, "why": "Engineers 'had sent too much voltage through it.'"}]}, {"title": "AC and DC", "paras": ["In the 1880s, Thomas Edison promoted direct current, while George Westinghouse promoted alternating current. Direct current could not easily be changed to a different voltage, so power plants had to be close to customers. Alternating current could be raised to high voltage with a transformer, sent long distances and then lowered for use in homes. For this reason, alternating current became the standard for power grids."], "qs": [{"topic": "Purpose and cause", "skill": "reading comprehension cause and effect", "prompt": "A transformer is used to", "opts": ["store electricity", "change the voltage of alternating current", "turn DC into light", "measure current"], "ans": 1, "why": "AC 'could be raised to high voltage with a transformer.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Alternating current became the standard mainly because it could", "opts": ["be used without wires", "be sent long distances", "only be used in homes", "be stored in batteries"], "ans": 1, "why": "Its voltage could be changed, so it could be 'sent long distances.'"}]}, {"title": "Bees", "paras": ["Honeybees that find a good patch of flowers return to the hive and perform a 'waggle dance.' The bee runs in a straight line while shaking its body, then circles back and repeats. The direction of the run shows the direction of the food compared to the sun. The longer the bee waggles, the farther away the flowers are."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "The length of the waggle tells other bees", "opts": ["what kind of flower it is", "how far away the food is", "where the sun is", "how old the bee is"], "ans": 1, "why": "'The longer the bee waggles, the farther away the flowers are.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "The direction of the bee's straight run shows", "opts": ["the direction of the food compared to the sun", "the location of the queen", "the time of day", "the size of the hive"], "ans": 0, "why": "The passage states this directly."}]}, {"title": "Tool care", "paras": ["Hand tools last for decades when they are cared for properly. After each job, tools should be wiped clean and stored in a dry place to prevent rust. Cutting tools work best and most safely when they are kept sharp, because a dull blade requires more force and is more likely to slip. Tools with cracked handles or damaged insulation should be replaced, not taped."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Tools should be stored in a dry place to", "opts": ["keep them sharp", "prevent rust", "make them lighter", "fix cracked handles"], "ans": 1, "why": "Dry storage is 'to prevent rust.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "A dull blade is more dangerous because it", "opts": ["is lighter", "needs more force and may slip", "cannot rust", "is easier to see"], "ans": 1, "why": "A dull blade 'requires more force and is more likely to slip.'"}]}, {"title": "Teamwork", "paras": ["Large construction projects depend on many trades working in the same space. Electricians, plumbers and carpenters must plan the order of their work so that one crew does not block another. A short meeting at the start of each day helps crews share their plans and spot conflicts early. Projects that communicate well tend to finish on time and with fewer injuries."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Daily start-of-day meetings help crews", "opts": ["finish work alone", "share plans and spot conflicts early", "avoid other trades", "skip safety steps"], "ans": 1, "why": "The meeting 'helps crews share their plans and spot conflicts early.'"}, {"topic": "Inference", "skill": "reading comprehension making inferences", "prompt": "The passage suggests that good communication leads to", "opts": ["more delays", "higher costs", "fewer injuries", "fewer workers"], "ans": 2, "why": "Projects that communicate well finish 'with fewer injuries.'"}]}, {"title": "Lockout", "paras": ["Before working on machinery, workers must make sure it cannot start unexpectedly. This process is called lockout/tagout. The worker shuts off the power source, places a lock on the switch and attaches a tag with their name. Only the person who placed the lock may remove it. This simple step prevents thousands of injuries each year."], "qs": [{"topic": "Purpose and cause", "skill": "reading comprehension cause and effect", "prompt": "The purpose of lockout/tagout is to", "opts": ["speed up repairs", "keep machines from starting unexpectedly", "label new equipment", "test the power source"], "ans": 1, "why": "It makes sure machinery 'cannot start unexpectedly.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "According to the passage, a lock may be removed only by", "opts": ["any supervisor", "the person who placed it", "the machine operator", "a safety inspector"], "ans": 1, "why": "'Only the person who placed the lock may remove it.'"}]}, {"title": "Copper", "paras": ["Copper is the most common metal used in electrical wire. It conducts electricity very well, bends easily without breaking and resists corrosion. Aluminum is lighter and less expensive, so it is often used for large power lines. However, aluminum expands more when heated, which can loosen connections over time if it is not installed correctly."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Aluminum is often used for large power lines because it is", "opts": ["a better conductor than copper", "lighter and less expensive", "less likely to expand", "easier to bend"], "ans": 1, "why": "Aluminum 'is lighter and less expensive.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "A problem with aluminum wire is that it", "opts": ["cannot carry current", "expands more when heated", "rusts quickly", "is too heavy"], "ans": 1, "why": "It 'expands more when heated, which can loosen connections.'"}]}, {"title": "Respirators", "paras": ["Dust from cutting concrete, sanding drywall or removing old insulation can damage the lungs over time. A respirator filters harmful particles from the air before they are breathed in. To work properly, a respirator must fit tightly against the face, which is why workers are fit-tested before using one. Facial hair can break the seal and make the respirator less effective."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Workers are fit-tested so that their respirator", "opts": ["looks professional", "fits tightly against the face", "lasts longer", "is easier to clean"], "ans": 1, "why": "A respirator 'must fit tightly against the face.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Facial hair can make a respirator less effective because it", "opts": ["blocks the filter", "breaks the seal", "makes it heavier", "traps dust"], "ans": 1, "why": "'Facial hair can break the seal.'"}]}, {"title": "Apprenticeship", "paras": ["An apprenticeship combines paid work on the job with classroom instruction. Apprentices earn a wage that rises as they gain skills and complete each year of training. Because they learn from experienced workers, apprentices pick up practical skills that are hard to learn from books alone. At the end of the program, they receive a credential recognized across the industry."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "An apprentice's wage usually", "opts": ["stays the same", "rises as they gain skills", "is paid only at the end", "depends on the weather"], "ans": 1, "why": "Apprentices 'earn a wage that rises as they gain skills.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Apprentices learn practical skills mainly from", "opts": ["books", "experienced workers", "online videos", "exams"], "ans": 1, "why": "They 'learn from experienced workers.'"}]}, {"title": "Recycling", "paras": ["Construction sites produce large amounts of waste, including wood, metal, drywall and packaging. Much of this material can be recycled instead of sent to a landfill. Scrap copper wire is especially valuable and is often collected and sold. Sorting waste into separate bins on site makes recycling easier and can lower disposal costs."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Scrap copper wire is often collected because it is", "opts": ["dangerous", "especially valuable", "hard to cut", "too heavy for landfills"], "ans": 1, "why": "Scrap copper 'is especially valuable.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Sorting waste into separate bins can", "opts": ["raise disposal costs", "lower disposal costs", "slow down the project", "increase landfill use"], "ans": 1, "why": "Sorting 'can lower disposal costs.'"}]}, {"title": "Fire extinguishers", "paras": ["Not every fire extinguisher works on every fire. Class A extinguishers are for ordinary materials like wood and paper. Class B extinguishers are for flammable liquids such as gasoline. Class C extinguishers are for electrical fires, and using water on an electrical fire can cause a deadly shock. Many extinguishers are rated ABC, which means they can be used on all three types."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "A Class B extinguisher is meant for", "opts": ["wood and paper", "flammable liquids", "electrical fires", "metal fires"], "ans": 1, "why": "Class B is 'for flammable liquids such as gasoline.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Water should not be used on an electrical fire because it", "opts": ["spreads the smoke", "can cause a deadly shock", "is too heavy", "freezes"], "ans": 1, "why": "Using water on an electrical fire 'can cause a deadly shock.'"}]}, {"title": "Blueprints", "paras": ["Blueprints are scale drawings that show how a building will be constructed. A scale such as one-quarter inch equals one foot lets a small drawing represent a large space. Symbols on the drawings show the locations of outlets, switches, lights and other equipment. Workers who can read blueprints accurately make fewer mistakes and waste less material."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "A scale on a blueprint allows", "opts": ["a small drawing to represent a large space", "workers to skip measuring", "the building to be smaller", "colors to be shown"], "ans": 0, "why": "A scale 'lets a small drawing represent a large space.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Symbols on electrical drawings show", "opts": ["the cost of materials", "the locations of outlets, switches and lights", "the names of workers", "the weather"], "ans": 1, "why": "Symbols show 'outlets, switches, lights and other equipment.'"}]}, {"title": "Data centers", "paras": ["A data center is a building filled with computer servers that store and process information for websites and online services. These buildings use enormous amounts of electricity, both to run the servers and to keep them cool. Miles of copper and fiber cable connect the equipment. Building and maintaining data centers has become a major source of work for electricians and cable installers."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Data centers use large amounts of electricity to", "opts": ["light the parking lot", "run and cool the servers", "power nearby homes", "charge vehicles"], "ans": 1, "why": "They use electricity 'to run the servers and to keep them cool.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "According to the passage, data centers have become", "opts": ["less common", "a major source of work for electricians", "too expensive to build", "powered only by batteries"], "ans": 1, "why": "They are 'a major source of work for electricians and cable installers.'"}]}, {"title": "Sleep", "paras": ["Getting enough sleep is an important part of working safely. Workers who sleep fewer than six hours a night react more slowly and make more mistakes. Fatigue can be as dangerous as working after drinking alcohol. Employers who schedule long shifts back to back increase the chance of accidents, especially near the end of a shift."], "qs": [{"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Workers who sleep fewer than six hours a night", "opts": ["work faster", "react more slowly", "make fewer mistakes", "need less water"], "ans": 1, "why": "They 'react more slowly and make more mistakes.'"}, {"topic": "Inference", "skill": "reading comprehension making inferences", "prompt": "The passage compares fatigue to", "opts": ["a broken tool", "working after drinking alcohol", "a cold", "an electrical shock"], "ans": 1, "why": "'Fatigue can be as dangerous as working after drinking alcohol.'"}]}, {"title": "Solar", "paras": ["Solar panels turn sunlight directly into electricity. The panels produce direct current, which is changed into alternating current by a device called an inverter so it can be used in a home. Panels work best when they face the sun and are not shaded. On cloudy days they still produce some power, but much less than on clear days."], "qs": [{"topic": "Purpose and cause", "skill": "reading comprehension cause and effect", "prompt": "An inverter is used to", "opts": ["store sunlight", "change direct current into alternating current", "clean the panels", "measure sunlight"], "ans": 1, "why": "The inverter changes DC 'into alternating current.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "On cloudy days, solar panels", "opts": ["produce no power", "produce some power, but less", "produce more power", "must be turned off"], "ans": 1, "why": "They 'still produce some power, but much less.'"}]}, {"title": "Conduit", "paras": ["Conduit is tubing that protects electrical wires from damage. It can be made of metal or plastic, depending on where it will be installed. Electricians often bend metal conduit to route it around corners and obstacles. Accurate bending takes practice, because a small mistake in an angle can throw off the entire run."], "qs": [{"topic": "Purpose and cause", "skill": "reading comprehension cause and effect", "prompt": "The main purpose of conduit is to", "opts": ["make wires carry more current", "protect electrical wires from damage", "replace wires", "cool the building"], "ans": 1, "why": "Conduit 'protects electrical wires from damage.'"}, {"topic": "Stated details", "skill": "reading comprehension finding details", "prompt": "Accurate conduit bending takes practice because", "opts": ["conduit is very heavy", "a small mistake can throw off the whole run", "plastic cannot bend", "it requires special permits"], "ans": 1, "why": "'A small mistake in an angle can throw off the entire run.'"}]}];
+const KEY='gan-practice-v1';
+const L='ABCDE';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- seeded random ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R=Math.random;
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const pick=a=>a[Math.floor(R()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+
+/* ---------- fractions ---------- */
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+const fadd=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),fsub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),fmul=(a,b)=>F(a.n*b.n,a.d*b.d),fdiv=(a,b)=>F(a.n*b.d,a.d*b.n);
+function ff(f){if(f.d===1)return String(f.n);const s=f.n<0?'−':'',n=Math.abs(f.n),w=Math.floor(n/f.d),r=n%f.d;return w?`${s}${w} ${r}/${f.d}`:`${s}${r}/${f.d}`}
+const dec=(v,p=3)=>{let s=(Math.round(v*1000)/1000).toFixed(p);s=s.replace(/\.?0+$/,'');return s.replace('-','−')};
+const num=n=>n.toLocaleString('en-US').replace('-','−');
+
+/* Build 4 (or n) options from a correct string and candidate wrong strings */
+function opts(correct,wrong,n,filler){const out=[];for(const w of wrong){if(w!==correct&&!out.includes(w))out.push(w);if(out.length===n-1)break}
+ let guard=0;while(out.length<n-1&&guard++<50){const w=filler();if(w!==correct&&!out.includes(w))out.push(w)}
+ const all=shuffle([correct,...out]);return{opts:all,ans:all.indexOf(correct)}}
+
+/* ---------- 1. Numerical computation ---------- */
+const COMP=[
+ ['Fraction addition','adding fractions with unlike denominators',()=>{const b=ri(2,9),d=pick([2,3,4,5,6,8,9,10,12].filter(x=>x!==b)),a=ri(1,b-1),c=ri(1,d-1);const A=F(a,b),C=F(c,d),r=fadd(A,C);
+  return{p:`${a}/${b} + ${c}/${d} =`,c:ff(r),w:[ff(F(a+c,b+d)),ff(F(r.n+1,r.d)),ff(fmul(A,C)),ff(F(r.n-1,r.d))],why:`Use a common denominator of ${b*d/gcd(b,d)}. Then add the numerators and simplify: ${ff(r)}.`}}],
+ ['Fraction subtraction','subtracting fractions with unlike denominators',()=>{let b,d,a,c,A,C;do{b=ri(2,9);d=pick([3,4,5,6,8,9,12].filter(x=>x!==b));a=ri(1,b-1);c=ri(1,d-1);A=F(a,b);C=F(c,d)}while(a/b<=c/d);const r=fsub(A,C);
+  return{p:`${a}/${b} − ${c}/${d} =`,c:ff(r),w:[ff(F(Math.abs(a-c)||1,Math.abs(b-d)||1)),ff(fadd(A,C)),ff(F(r.n+1,r.d)),ff(F(r.n,r.d+1))],why:`Common denominator ${b*d/gcd(b,d)}, subtract the numerators, simplify: ${ff(r)}.`}}],
+ ['Fraction multiplication','multiplying fractions',()=>{const b=ri(2,9),d=ri(2,9),a=ri(1,b),c=ri(1,d);const A=F(a,b),C=F(c,d),r=fmul(A,C);
+  return{p:`${a}/${b} × ${c}/${d} =`,c:ff(r),w:[ff(fdiv(A,C)),ff(F(a+c,b+d)),ff(F(r.n+1,r.d)),ff(F(a*c,b+d))],why:`Multiply straight across: ${a}×${c} over ${b}×${d}, then simplify: ${ff(r)}.`}}],
+ ['Fraction division','dividing fractions keep change flip',()=>{const b=ri(2,9),d=ri(2,9),a=ri(1,b),c=ri(1,d);const A=F(a,b),C=F(c,d),r=fdiv(A,C);
+  return{p:`${a}/${b} ÷ ${c}/${d} =`,c:ff(r),w:[ff(fmul(A,C)),ff(fdiv(C,A)),ff(F(r.n+1,r.d)),ff(F(a*c,b*d+1))],why:`Keep, change, flip: ${a}/${b} × ${d}/${c} = ${ff(r)}.`}}],
+ ['Mixed numbers','adding mixed numbers',()=>{const w1=ri(1,6),w2=ri(1,6),b=pick([2,3,4,5,6,8]),d=pick([2,3,4,6,8,10]),a=ri(1,b-1),c=ri(1,d-1);const r=fadd(F(w1*b+a,b),F(w2*d+c,d));
+  return{p:`${w1} ${a}/${b} + ${w2} ${c}/${d} =`,c:ff(r),w:[`${w1+w2} ${ff(F(a+c,b+d))}`,ff(F(r.n+r.d,r.d)),ff(F(r.n-r.d,r.d)),ff(F(r.n+1,r.d))],why:`Add the whole numbers (${w1+w2}) and the fractions separately, carrying if the fraction part is over 1: ${ff(r)}.`}}],
+ ['Decimals','adding and subtracting decimals',()=>{const x=ri(105,9899)/100,y=ri(11,999)/10,sub=R()<.5&&x>y;const r=sub?x-y:x+y;
+  return{p:`${dec(x)} ${sub?'−':'+'} ${dec(y)} =`,c:dec(r,2),w:[dec(sub?x-y/10:x+y/10,2),dec(r+1,2),dec(r-0.1,2),dec(r*10,2)],why:`Line up the decimal points before you ${sub?'subtract':'add'}: ${dec(r,2)}.`}}],
+ ['Decimal multiplication','multiplying decimals',()=>{const a=ri(2,9),b=ri(2,9),pa=ri(1,2),pb=ri(1,2);const x=a/10**pa,y=b/10**pb,r=x*y;
+  return{p:`${dec(x)} × ${dec(y)} =`,c:dec(r,4),w:[dec(r*10,4),dec(r/10,4),dec(r*100,4),dec(x+y,4)],why:`Multiply ${a} × ${b} = ${a*b}, then count decimal places: ${pa+pb} in total, so ${dec(r,4)}.`}}],
+ ['Decimal to fraction','converting decimals to fractions',()=>{const w=ri(1,20),[n,d]=pick([[1,2],[1,4],[3,4],[1,8],[3,8],[5,8],[7,8],[1,5],[2,5],[3,5],[4,5]]);const v=w+n/d,c=`${w} ${n}/${d}`;
+  return{p:`Write ${dec(v)} as a mixed number.`,c,w:[`${w} ${n}/${d===8?5:8}`,`${w} ${Math.min(n+1,d-1)}/${d}`,`${w} ${n}/${d*2}`,`${w} ${n}/10`],why:`The decimal part ${dec(n/d)} equals ${n}/${d}, so ${dec(v)} = ${c}.`}}],
+ ['Percents','finding a percent of a number',()=>{const p=pick([5,10,15,20,25,30,40,60,75]),N=pick([40,60,80,120,140,160,240,360,480]);const r=p*N/100;
+  return{p:`${p}% of ${N} =`,c:dec(r),w:[dec(r*10),dec(r/10),dec(N-r),dec(r+p)],why:`${p}% means ${p}/100. ${N} × ${p} ÷ 100 = ${dec(r)}.`}}],
+ ['Whole numbers','long division and multiplication',()=>{if(R()<.5){const d=ri(3,9),q=ri(101,409);return{p:`${num(d*q)} ÷ ${d} =`,c:num(q),w:[num(q+10),num(q-1),num(Math.floor(q/10)),num(q*10)],why:`Divide step by step: ${num(d*q)} ÷ ${d} = ${num(q)}. Check: ${d} × ${q} = ${num(d*q)}.`}}
+  const a=ri(12,98),b=ri(11,49);return{p:`${a} × ${b} =`,c:num(a*b),w:[num(a*b+10),num(a*b-a),num(a*(b%10)+a*Math.floor(b/10)),num(a*b+b)],why:`Break it up: ${a}×${Math.floor(b/10)*10} + ${a}×${b%10} = ${num(a*b)}.`}}],
+ ['Decimal division','dividing decimals by whole numbers',()=>{const d=ri(2,9),q=ri(11,99)/(R()<.5?10:100);const v=Math.round(q*d*100)/100;
+  return{p:`${dec(v)} ÷ ${d} =`,c:dec(q),w:[dec(q*10),dec(q/10),dec(q+1),dec(q+0.01)],why:`Divide as if there were no decimal, then bring the decimal point straight up into the answer: ${dec(v)} ÷ ${d} = ${dec(q)}.`}}],
+ ['Fraction of a quantity','finding a fraction of a whole number',()=>{const N=pick([120,180,240,360,480]),[n,d]=pick([[1,2],[1,3],[2,3],[1,4],[3,4],[3,5],[5,6],[3,8]].filter(([n,d])=>N%d===0));const r=N*n/d;
+  return{p:`A job needs ${n}/${d} of a ${N} ft roll of cable. How many feet is that?`,c:`${num(r)} ft`,w:[`${num(N/d)} ft`,`${num(N-r)} ft`,`${num(r+N/d)} ft`,`${num(r*2)} ft`],why:`Divide by the bottom, multiply by the top: ${N} ÷ ${d} = ${N/d}, then × ${n} = ${num(r)} ft.`}}],
+ ['Rates and ratios','ratio and proportion word problems',()=>{const per=ri(4,15),a=ri(2,6),b=ri(3,9);if(a===b)return COMP[COMP.length-2][2]();const r=per*b;
+  return{p:`${a} boxes hold ${per*a} connectors. How many connectors do ${b} boxes hold?`,c:num(r),w:[num(per*a+b),num(r+per),num(per*a*b),num(r-per)],why:`Find one box first: ${per*a} ÷ ${a} = ${per}. Then ${per} × ${b} = ${r}.`}}],
+ ['Order of operations','order of operations PEMDAS',()=>{const a=ri(2,20),b=ri(2,9),c=ri(2,9),d=ri(1,9);const r=a+b*c-d;
+  return{p:`${a} + ${b} × ${c} − ${d} =`,c:String(r),w:[String((a+b)*c-d),String(a+b*(c-d)),String(r+2),String(a+b+c-d)],why:`Multiply first: ${b}×${c} = ${b*c}. Then left to right: ${a} + ${b*c} − ${d} = ${r}.`}}],
+];
+function genComp(n){const out=[];const order=shuffle(COMP.flatMap(g=>[g,g,g])).slice(0,n);for(const [topic,skill,g] of order){const q=g();const o=opts(q.c,q.w,5,()=>{const v=String(ri(2,99));return v});out.push({topic,skill,prompt:q.p,...o,why:q.why})}return out}
+
+/* ---------- 2. Numerical reasoning (number series) ---------- */
+const SER=[
+ ['Adding a constant','arithmetic sequence',()=>{let s=ri(-10,30),d=pick([-7,-5,-4,-3,3,4,5,6,7,8,9,11]);const t=[...Array(6)].map((_,i)=>s+i*d);return{t:t.slice(0,5),c:t[5],w:[t[5]+1,t[5]-d*2,t[4]+d+2,t[5]+d],why:`Each term changes by ${d>0?'+':''}${d}.`}}],
+ ['Multiplying','geometric sequence common ratio',()=>{const r=pick([2,3,-2]),s=ri(1,5);const t=[...Array(6)].map((_,i)=>s*r**i);return{t:t.slice(0,5),c:t[5],w:[t[4]+(t[4]-t[3]),t[5]*r,t[5]+r,-t[5]],why:`Each term is multiplied by ${r}.`}}],
+ ['Alternating operations','alternating number series two operations',()=>{const a=ri(3,9),b=ri(1,5),s=ri(1,15);const t=[s];for(let i=1;i<7;i++)t.push(i%2?t[i-1]+a:t[i-1]-b);return{t:t.slice(0,6),c:t[6],w:[t[6]-a-b,t[5]-b,t[6]+a,t[6]+b],why:`The rule alternates: +${a}, then −${b}.`}}],
+ ['Times then minus','number series multiply then subtract',()=>{const m=pick([2,3]),k=pick([1,2,-1]),s=ri(2,5);const t=[s];for(let i=1;i<6;i++)t.push(t[i-1]*m-k);return{t:t.slice(0,5),c:t[5],w:[t[4]*m,t[5]+2*k,t[4]+(t[4]-t[3]),t[5]-m],why:`Each term is ×${m} then ${k>0?'−'+k:'+'+(-k)}.`}}],
+ ['Sum of previous two','fibonacci type number series',()=>{const a=ri(-3,4),b=ri(1,5);const t=[a,b];for(let i=2;i<7;i++)t.push(t[i-1]+t[i-2]);return{t:t.slice(0,6),c:t[6],w:[t[5]+(t[5]-t[4])+1,t[6]-1,t[5]*2,t[6]+t[4]],why:'Each term is the sum of the two terms before it.'}}],
+ ['Growing differences','number series with increasing differences',()=>{const s=ri(1,20),d0=ri(1,4),inc=pick([1,2]);const t=[s];let d=d0;for(let i=1;i<7;i++){t.push(t[i-1]+d);d+=inc}return{t:t.slice(0,6),c:t[6],w:[t[5]+(t[5]-t[4]),t[6]+1,t[6]+inc,t[6]-inc],why:`The gaps grow by ${inc} each time (${d0}, ${d0+inc}, ${d0+2*inc}…).`}}],
+ ['Squares','perfect squares number series',()=>{const s=ri(1,5),k=pick([0,1,-1,2]);const t=[...Array(6)].map((_,i)=>(s+i)**2+k);return{t:t.slice(0,5),c:t[5],w:[t[4]+(t[4]-t[3]),t[5]+1,t[5]-2,(s+6)**2+k],why:`These are square numbers${k?` ${k>0?'plus':'minus'} ${Math.abs(k)}`:''}: ${s}², ${s+1}², ${s+2}²…`}}],
+ ['Decimal steps','number series with decimals',()=>{const s=ri(-3,5),d0=pick([1.5,2.5,4.5]);const t=[s];let d=d0;for(let i=1;i<6;i++){t.push(t[i-1]+d);d+=1}return{t:t.slice(0,5),c:t[5],w:[t[4]+(t[4]-t[3]),t[5]+1,t[5]-0.5,t[5]+0.5],why:`The gaps grow by 1 each time (${d0}, ${d0+1}, ${d0+2}…).`}}],
+ ['Doubling gaps','number series differences doubling',()=>{const s=ri(1,9),d=ri(1,3);const t=[s];let g=d;for(let i=1;i<6;i++){t.push(t[i-1]+g);g*=2}return{t:t.slice(0,5),c:t[5],w:[t[4]+(t[4]-t[3]),t[5]+1,t[4]*2,t[5]-d],why:`The gaps double each time (${d}, ${2*d}, ${4*d}…).`}}],
+ ['Two series mixed','interleaved number series',()=>{const a=ri(1,10),b=ri(20,40),da=ri(2,5),db=-ri(1,4);const t=[];for(let i=0;i<7;i++)t.push(i%2?b+db*((i-1)/2):a+da*(i/2));return{t:t.slice(0,6),c:t[6],w:[t[5]+db,t[6]+da,t[4]+da+1,t[5]],why:`Two series take turns: one goes up by ${da}, the other changes by ${db}. The next term belongs to the first series.`}}],
+];
+function genSer(n){const out=[];const order=shuffle(SER.flatMap(g=>[g,g])).slice(0,n);for(const [topic,skill,g] of order){const q=g();const o=opts(num(q.c),q.w.map(num),5,()=>num(q.c+ri(-6,6)));out.push({topic,skill,prompt:`What comes next? ${q.t.map(num).join(', ')}, ___`,...o,why:q.why+` Next: ${num(q.c)}.`})}return out}
+
+/* ---------- 3. Paper folding (straight, diagonal and multi-step folds) ---------- */
+const G=4,CS=18,PAD=6,SZ=G*CS;
+const side=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+function clip(P,a,b,s){const out=[];for(let i=0;i<P.length;i++){const cur=P[i],prev=P[(i+P.length-1)%P.length];const dc=s*side(a,b,cur),dp=s*side(a,b,prev);
+ const X=()=>{const t=dp/(dp-dc);return[prev[0]+(cur[0]-prev[0])*t,prev[1]+(cur[1]-prev[1])*t]};
+ if(dc>=-1e-9){if(dp<-1e-9)out.push(X());out.push(cur)}else if(dp>=-1e-9)out.push(X())}
+ return out.filter((p,i)=>{const q=out[(i+out.length-1)%out.length];return out.length<2||Math.hypot(p[0]-q[0],p[1]-q[1])>1e-6})}
+function mirror(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L;const fx=a[0]+t*dx,fy=a[1]+t*dy;return[Math.round((2*fx-p[0])*2)/2,Math.round((2*fy-p[1])*2)/2]}
+const bbox=P=>[Math.min(...P.map(p=>p[0])),Math.max(...P.map(p=>p[0])),Math.min(...P.map(p=>p[1])),Math.max(...P.map(p=>p[1]))];
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function inside(P,p){let pos=0,neg=0;for(let i=0;i<P.length;i++){const s=side(P[i],P[(i+1)%P.length],p);if(s>1e-9)pos++;else if(s<-1e-9)neg++;else return false}return!(pos&&neg)}
+function foldLine(P,kind){const [x0,x1,y0,y1]=bbox(P);
+ if(kind==='v'){const m=(x0+x1)/2;return[[m,y0],[m,y1]]}
+ if(kind==='h'){const m=(y0+y1)/2;return[[x0,m],[x1,m]]}
+ if(kind==='d1')return[[x0,y0],[x1,y1]];
+ if(kind==='d2')return[[x1,y0],[x0,y1]];
+ // 'axis': symmetry axis of a right isosceles triangle (right-angle corner to middle of the long side)
+ for(let i=0;i<3;i++){const p=P[i],q=P[(i+1)%3],r=P[(i+2)%3];const dot=(q[0]-p[0])*(r[0]-p[0])+(q[1]-p[1])*(r[1]-p[1]);if(Math.abs(dot)<1e-6)return[p,[(q[0]+r[0])/2,(q[1]+r[1])/2]]}
+}
+const PLANS=[['One fold',['v']],['One fold',['h']],['Two folds',['v','h']],['Two folds',['h','v']],['Two folds',['v','v']],['Two folds',['h','h']],
+ ['Diagonal folds',['d1']],['Diagonal folds',['d2']],['Diagonal folds',['d1','axis']],['Diagonal folds',['d2','axis']],['Three folds',['v','h','d1']],['Three folds',['h','v','d2']]];
+const PLAN_W=[2,2,3,3,1,1,3,3,2,2,2,2];
+function foldSim(){
+ for(let tries=0;tries<50;tries++){
+  let w=PLAN_W.reduce((s,x)=>s+x,0)*R(),pi=0;while(w>PLAN_W[pi]){w-=PLAN_W[pi];pi++}
+  const [topic,seq]=PLANS[pi];let P=[[0,0],[4,0],[4,4],[0,4]];const folds=[];
+  for(const k of seq){const [a,b]=foldLine(P,k);const s=R()<.5?1:-1;const keep=clip(P,a,b,s),gone=clip(P,a,b,-s);folds.push({a,b,s,before:P,gone});P=keep}
+  const cand=[];for(let x=0;x<G;x++)for(let y=0;y<G;y++){const c=[x+.5,y+.5];if(inside(P,c)&&P.every((p,i)=>segDist(c,p,P[(i+1)%P.length])>.3))cand.push(c)}
+  if(!cand.length)continue;
+  const holes=shuffle(cand).slice(0,Math.min(cand.length,pick([1,1,2])));
+  const unfold=(hs,list)=>{let s=hs.map(h=>h.slice());for(let i=list.length-1;i>=0;i--){const f=list[i];s=s.concat(s.map(p=>mirror(p,f.a,f.b)))}return cells(s)};
+  const correct=unfold(holes,folds);
+  const perp=folds.map(f=>{const m=[(f.a[0]+f.b[0])/2,(f.a[1]+f.b[1])/2],dx=f.b[0]-f.a[0],dy=f.b[1]-f.a[1];return{a:m,b:[m[0]-dy,m[1]+dx]}});
+  const wrong=[cells(holes),unfold(holes,folds.slice(-1)),unfold(holes,perp),unfold(holes,folds.slice(0,1)),shiftOne(correct),cells(correct.map(([x,y])=>[x+.5,y+.5]).concat([[ri(0,3)+.5,ri(0,3)+.5]]))];
+  const key=s=>s.map(p=>p.join(',')).sort().join(';');const seen=new Set([key(correct)]);const ws=[];
+  for(const w2 of wrong){const k=key(w2);if(w2.length&&!seen.has(k)){seen.add(k);ws.push(w2)}if(ws.length===4)break}
+  let g=0;while(ws.length<4&&g++<80){const w2=shiftOne(g%2?correct:ws[g%ws.length]||correct);const k=key(w2);if(w2.length&&!seen.has(k)){seen.add(k);ws.push(w2)}}
+  if(ws.length<4)continue;
+  const all=shuffle([correct,...ws]);
+  return{topic,folds,holes,P,opts:all.map(sheet),ans:all.indexOf(correct),count:correct.length,diag:seq.some(k=>k[0]==='d'||k==='axis')};
+ }
+}
+function cells(pts){const m=new Map();for(const [x,y] of pts){const c=[Math.round(x-.5),Math.round(y-.5)];if(c[0]>=0&&c[0]<G&&c[1]>=0&&c[1]<G)m.set(c.join(','),c)}return[...m.values()]}
+function shiftOne(s){const c=s.map(p=>p.slice());if(!c.length)return c;const i=ri(0,c.length-1);const o=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[c[i][0]+dx,c[i][1]+dy]).filter(([x,y])=>x>=0&&x<G&&y>=0&&y<G&&!c.some(p=>p[0]===x&&p[1]===y));if(o.length)c[i]=pick(o);return c}
+const px=p=>`${(PAD+p[0]*CS).toFixed(1)},${(PAD+p[1]*CS).toFixed(1)}`;
+const poly=P=>`<polygon points="${P.map(px).join(' ')}" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/>`;
+const dot=([x,y])=>`<circle cx="${PAD+x*CS}" cy="${PAD+y*CS}" r="4.5" fill="currentColor"/>`;
+function sheet(cs){return`<svg viewBox="0 0 ${SZ+PAD*2} ${SZ+PAD*2}" aria-hidden="true"><rect x="${PAD}" y="${PAD}" width="${SZ}" height="${SZ}" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/>${cs.map(([x,y])=>dot([x+.5,y+.5])).join('')}</svg>`}
+const cent=P=>[P.reduce((s,p)=>s+p[0],0)/P.length,P.reduce((s,p)=>s+p[1],0)/P.length];
+function foldPanels(F){
+ const ghost=`<rect x="${PAD}" y="${PAD}" width="${SZ}" height="${SZ}" fill="none" stroke="var(--mute)" stroke-dasharray="2 3"/>`;
+ const panels=F.folds.map(f=>{const c1=cent(f.gone),c2=mirror(c1,f.a,f.b);const mx=(c1[0]+c2[0])/2,my=(c1[1]+c2[1])/2,dx=c2[0]-c1[0],dy=c2[1]-c1[1];const k=.35;const ctl=[mx-dy*k,my+dx*k];
+  const S=p=>[PAD+p[0]*CS,PAD+p[1]*CS];const [ax,ay]=S(c1),[bx,by]=S(c2),[cx,cy]=S(ctl);const [lx1,ly1]=S(f.a),[lx2,ly2]=S(f.b);
+  return ghost+poly(f.before)+`<line x1="${lx1}" y1="${ly1}" x2="${lx2}" y2="${ly2}" stroke="var(--green)" stroke-width="2" stroke-dasharray="5 3"/><path d="M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}" fill="none" stroke="var(--green)" stroke-width="2" marker-end="url(#ah)"/>`});
+ panels.push(ghost+poly(F.P)+F.holes.map(dot).join(''));
+ const W=SZ+PAD*2+26;
+ return`<svg viewBox="0 0 ${W*panels.length} ${SZ+PAD*2+22}" width="${Math.min(560,W*panels.length*1.6)}" aria-label="Folding steps"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--green)"/></marker></defs>${panels.map((p,i)=>`<g transform="translate(${i*W},0)" color="var(--ink)">${p}<text x="${(SZ+PAD*2)/2}" y="${SZ+PAD*2+16}" text-anchor="middle" font-size="11" fill="var(--mute)">${i<F.folds.length?'Fold '+(i+1):'Punch'}</text></g>`).join('')}</svg>`;
+}
+function genFold(n){const out=[];for(let i=0;i<n;i++){const F=foldSim();const nf=F.folds.length;
+ out.push({topic:F.topic,skill:F.diag?'paper folding diagonal fold hole punch':'paper folding hole punch test',prompt:'The square sheet is folded as shown (dashed line = fold, arrow = which way it folds), then holes are punched through every layer. Which picture shows the sheet completely unfolded?',fig:foldPanels(F),opts:F.opts,pics:true,ans:F.ans,
+ why:`Unfold in reverse, starting with the last fold. Each fold mirrors the holes across its fold line${F.diag?'; a diagonal fold swaps a hole\'s row and column':''}. ${nf} fold${nf>1?'s':''} can turn one punch into up to ${2**nf} holes. The unfolded sheet has ${F.count} hole${F.count>1?'s':''}.`})}return out}
+
+/* ---------- 4. Mechanical reasoning ---------- */
+function gearSVG(cx,cy,r,label,teeth){const n=teeth||Math.max(8,Math.round(r/3.2));let d='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n,rr=i%2?r:r+6;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}
+ return`<path d="${d}z" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/>${label?`<text x="${cx}" y="${cy-8}" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${label}</text>`:''}`}
+function rotArrow(cx,cy,r,cw){const a0=-2.3,a1=-0.8;const p=a=>[(cx+(r+14)*Math.cos(a)).toFixed(1),(cy+(r+14)*Math.sin(a)).toFixed(1)];const [x0,y0]=p(cw?a0:a1),[x1,y1]=p(cw?a1:a0);
+ return`<path d="M${x0} ${y0} A${r+14} ${r+14} 0 0 ${cw?1:0} ${x1} ${y1}" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#mh)"/>`}
+const MDEF=`<defs><marker id="mh" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--green)"/></marker></defs>`;
+const wrapSVG=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" width="${Math.min(560,w)}" color="var(--ink)">${MDEF}${inner}</svg>`;
+const DIR=['Clockwise','Counterclockwise'];
+const m3=(c,ws,unit)=>{const out=[c];for(const w of ws){if(Number.isInteger(w)&&w>0){const s=`${num(w)} ${unit}`;if(!out.includes(s))out.push(s)}if(out.length===3)break}let k=2;while(out.length<3){const s=`${num(parseInt(c.replace(/,/g,''))*k++)} ${unit}`;if(!out.includes(s))out.push(s)}return shuffle(out)};
+const MECH=[
+ ['Gear direction','gear direction mechanical reasoning',()=>{const n=ri(2,5),cw=R()<.5;let x=10,inner='';const rs=[...Array(n)].map(()=>ri(22,38));const cy=70;
+  rs.forEach((r,i)=>{x+=r+(i?rs[i-1]+6:6);inner+=gearSVG(x-rs[i]+r-r+0,cy,r,String(i+1));if(i===0)inner+=rotArrow(x,cy,r,cw)});
+  // recompute positions cleanly
+  inner='';let cx=0;rs.forEach((r,i)=>{cx=i?cx+rs[i-1]+r+6:r+20;inner+=gearSVG(cx,cy,r,String(i+1));if(i===0)inner+=rotArrow(cx,cy,r,cw)});
+  const lastCw=(n%2===1)?cw:!cw;const c=DIR[lastCw?0:1];
+  return{p:`Gear 1 turns ${cw?'clockwise':'counterclockwise'}. Which way does gear ${n} turn?`,fig:wrapSVG(cx+rs[n-1]+20,150,inner),o:['Clockwise','Counterclockwise','It cannot turn'],c,why:`Gears that touch turn in opposite directions, so every other gear matches gear 1. With ${n} gears in a row, gear ${n} turns ${c.toLowerCase()}.`}}],
+ ['Locked gears','three meshing gears cannot turn',()=>{const r=34,cx=90,cy=60,inner=gearSVG(cx,cy,r,'1')+gearSVG(cx+2*r+6,cy,r,'2')+gearSVG(cx+r+3,cy+(2*r+6)*0.866,r,'3')+rotArrow(cx,cy,r,true);
+  return{p:'Gear 1 is turned clockwise. All three gears touch each other. What happens to gear 3?',fig:wrapSVG(260,170,inner),o:['It turns clockwise','It turns counterclockwise','The gears cannot turn'],c:'The gears cannot turn',why:'Gear 2 must turn opposite gear 1, and gear 3 must turn opposite both gear 1 and gear 2, which is impossible. Three gears meshed in a loop lock up.'}}],
+ ['Gear speed','gear ratio speed calculation',()=>{const ta=pick([10,12,15,20,24,30,40]),tb=pick([10,12,15,20,24,30,40,60].filter(t=>t!==ta));const rpm=pick([30,60,90,120,240]);const rb=rpm*ta/tb;if(!Number.isInteger(rb))return MECH[2][2]();
+  const inner=gearSVG(70,70,ta*1.1,'A',ta/2)+gearSVG(70+ta*1.1+tb*1.1+6,70,tb*1.1,'B',tb/2);
+  return{p:`Gear A has ${ta} teeth and turns at ${rpm} RPM. Gear B has ${tb} teeth. How fast does gear B turn?`,fig:wrapSVG(Math.max(200,70+ta*1.1+tb*2.2+30),150,inner),o:m3(`${num(rb)} RPM`,[rpm*tb/ta,rpm,rpm*2,rb*2],'RPM'),c:`${num(rb)} RPM`,why:`Teeth × speed stays equal: ${ta} × ${rpm} = ${tb} × speed, so B turns ${num(rb)} RPM. The ${tb>ta?'bigger':'smaller'} gear turns ${tb>ta?'slower':'faster'}.`}}],
+ ['Lever balance','lever balance torque moments',()=>{const w1=pick([10,20,30,40,50]),d1=ri(1,4),w2=pick([10,20,30,40,50,60]),d2=ri(1,4);const t1=w1*d1,t2=w2*d2;const c=t1>t2?'The left side goes down':t2>t1?'The right side goes down':'The beam stays balanced';
+  return{p:`A ${w1} lb weight sits ${d1} ft left of the pivot. A ${w2} lb weight sits ${d2} ft right of the pivot. What happens?`,fig:lever(w1,d1,w2,d2),o:['The left side goes down','The right side goes down','The beam stays balanced'],c,why:`Compare weight × distance on each side. Left: ${w1}×${d1} = ${t1}. Right: ${w2}×${d2} = ${t2}. ${t1===t2?'They are equal, so it balances.':'The bigger side goes down.'}`}}],
+ ['Lever problem','lever balance find the missing weight',()=>{const d2=pick([1,2,3,4]),w2=pick([10,15,20,30,40,60]);const d1=pick([1,2,3,4].filter(d=>(w2*d2)%d===0&&d!==d2));if(!d1)return MECH[4][2]();const w1=w2*d2/d1;
+  return{p:`A ${w2} lb weight sits ${d2} ft right of the pivot. How much weight is needed ${d1} ft left of the pivot to balance it?`,fig:lever('?',d1,w2,d2),o:m3(`${num(w1)} lb`,[w2*d1/d2,w2,w1+10,w1*2],'lb'),c:`${num(w1)} lb`,why:`Balance means weight × distance is equal: ? × ${d1} = ${w2} × ${d2} = ${w2*d2}. So ? = ${num(w1)} lb.`}}],
+ ['Pulleys','pulley mechanical advantage supporting ropes',()=>{const n=pick([1,2,2,3,4]),W=pick([60,120,240,360]);const f=W/n;
+  return{p:`The load weighs ${W} lb. Ignoring friction, how much force is needed to lift it?`,fig:pulley(n,W),o:m3(`${num(f)} lb`,[n===1?W/2:W,W/(2*n),W*2,W/(n+1)],'lb'),c:`${num(f)} lb`,why:`Count the rope segments holding up the load: ${n}. Force = load ÷ supporting ropes = ${W} ÷ ${n} = ${num(f)} lb.${n===1?' A single fixed pulley only changes direction.':''}`}}],
+ ['Belt drives','crossed belt drive direction',()=>{const crossed=R()<.5,cw=R()<.5;const c=crossed?DIR[cw?1:0]:DIR[cw?0:1];
+  const r1=34,r2=26,x1=70,x2=230,y=70;const belt=crossed?`<line x1="${x1}" y1="${y-r1}" x2="${x2}" y2="${y+r2}" stroke="currentColor" stroke-width="2"/><line x1="${x1}" y1="${y+r1}" x2="${x2}" y2="${y-r2}" stroke="currentColor" stroke-width="2"/>`:`<line x1="${x1}" y1="${y-r1}" x2="${x2}" y2="${y-r2}" stroke="currentColor" stroke-width="2"/><line x1="${x1}" y1="${y+r1}" x2="${x2}" y2="${y+r2}" stroke="currentColor" stroke-width="2"/>`;
+  const inner=belt+`<circle cx="${x1}" cy="${y}" r="${r1}" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><circle cx="${x2}" cy="${y}" r="${r2}" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><text x="${x1}" y="${y+5}" text-anchor="middle" font-weight="600">A</text><text x="${x2}" y="${y+5}" text-anchor="middle" font-weight="600">B</text>`+rotArrow(x1,y,r1,cw);
+  return{p:`Pulley A turns ${cw?'clockwise':'counterclockwise'}. Which way does pulley B turn?`,fig:wrapSVG(300,140,inner),o:['Clockwise','Counterclockwise','It cannot turn'],c,why:crossed?'A crossed belt makes the second pulley turn the opposite way.':'An open (uncrossed) belt keeps both pulleys turning the same way.'}}],
+ ['Belt speed','belt pulley speed size relationship',()=>{const big=R()<.5;const rA=big?40:22,rB=big?22:40;const x1=70,x2=240,y=70;
+  const inner=`<line x1="${x1}" y1="${y-rA}" x2="${x2}" y2="${y-rB}" stroke="currentColor" stroke-width="2"/><line x1="${x1}" y1="${y+rA}" x2="${x2}" y2="${y+rB}" stroke="currentColor" stroke-width="2"/><circle cx="${x1}" cy="${y}" r="${rA}" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><circle cx="${x2}" cy="${y}" r="${rB}" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><text x="${x1}" y="${y+5}" text-anchor="middle" font-weight="600">A</text><text x="${x2}" y="${y+5}" text-anchor="middle" font-weight="600">B</text>`;
+  const c=big?'Pulley B':'Pulley A';return{p:'Two pulleys are connected by a belt. Which pulley turns faster?',fig:wrapSVG(310,140,inner),o:['Pulley A','Pulley B','They turn at the same speed'],c,why:'The belt moves the same distance around both pulleys, so the smaller pulley has to spin more times to keep up. The smaller one is faster.'}}],
+ ['Rack and gear','rack and pinion gear direction',()=>{const above=R()<.5,right=R()<.5;const r=36,cx=150,cy=above?100:60;const ry=above?cy-r-10:cy+r+4;
+  let teeth='';for(let x=40;x<=260;x+=12)teeth+=above?`<rect x="${x}" y="${ry+6}" width="6" height="6" fill="currentColor"/>`:`<rect x="${x}" y="${ry-6}" width="6" height="6" fill="currentColor"/>`;
+  const inner=gearSVG(cx,cy,r,'')+`<rect x="34" y="${ry}" width="232" height="8" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/>${teeth}<line x1="${right?190:110}" y1="${above?ry-12:ry+22}" x2="${right?240:60}" y2="${above?ry-12:ry+22}" stroke="var(--green)" stroke-width="2.5" marker-end="url(#mh)"/><text x="150" y="${above?ry-18:ry+38}" text-anchor="middle" font-size="12" fill="var(--mute)">track</text>`;
+  const cw=above?right:!right;const c=DIR[cw?0:1];
+  return{p:`The toothed track moves to the ${right?'right':'left'} as shown. Which way does the gear turn?`,fig:wrapSVG(300,above?160:150,inner),o:['Clockwise','Counterclockwise','It will not move'],c,why:`The edge of the gear touching the track moves with the track. The ${above?'top':'bottom'} of the gear moves ${right?'right':'left'}, which means the gear turns ${c.toLowerCase()}.`}}],
+ ['Pulley comparison','comparing pulley systems mechanical advantage',()=>{const ns=shuffle([1,2,4]);const best=ns.indexOf(4);let inner='';
+  ns.forEach((n,i)=>{const x0=20+i*130;inner+=`<line x1="${x0}" y1="12" x2="${x0+100}" y2="12" stroke="currentColor" stroke-width="3"/>`;const xs=[...Array(n)].map((_,k)=>x0+30+k*(40/Math.max(1,n-1)));xs.forEach(x=>inner+=`<line x1="${x}" y1="12" x2="${x}" y2="100" stroke="currentColor" stroke-width="2"/>`);
+   inner+=`<rect x="${x0+22}" y="100" width="56" height="30" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><text x="${x0+50}" y="120" text-anchor="middle" font-size="12" font-weight="600">100 lb</text><text x="${x0+50}" y="152" text-anchor="middle" font-size="13" font-weight="600">Figure ${'ABC'[i]}</text><text x="${x0+50}" y="168" text-anchor="middle" font-size="11" fill="var(--mute)">${n} supporting rope${n>1?'s':''}</text>`});
+  const c=`Figure ${'ABC'[best]}`;return{p:'Each system holds a 100 lb weight. Which one needs the least force to lift its weight?',fig:wrapSVG(400,176,inner),o:['Figure A','Figure B','Figure C','Equal for all three'],c,why:'Force = weight ÷ number of supporting ropes. More supporting ropes means less force, so the system with 4 ropes needs only 25 lb.'}}],
+ ['Motion and speed','projectile and pendulum speed',()=>{if(R()<.5){const inner=`<path d="M30 150 Q160 -20 290 150" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>${[[70,98,'A'],[160,65,'B'],[255,115,'C']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="6" fill="var(--green)"/><text x="${x+10}" y="${y-8}" font-weight="600">${l}</text>`).join('')}<line x1="20" y1="152" x2="300" y2="152" stroke="var(--mute)"/>`;
+   return{p:'A ball is thrown and follows the path shown. At which point is it moving the slowest?',fig:wrapSVG(320,165,inner),o:['Point A','Point B','Point C','All the same'],c:'Point B',why:'A thrown object slows down as it rises and is slowest at the very top of its path (point B). It speeds up again as it falls.'}}
+  const inner=`<line x1="100" y1="10" x2="220" y2="10" stroke="currentColor" stroke-width="3"/><line x1="160" y1="10" x2="90" y2="110" stroke="var(--mute)" stroke-dasharray="4 3"/><line x1="160" y1="10" x2="160" y2="132" stroke="currentColor" stroke-width="2"/><line x1="160" y1="10" x2="230" y2="110" stroke="var(--mute)" stroke-dasharray="4 3"/>${[[90,110,'A'],[160,132,'B'],[230,110,'C']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="10" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><text x="${x}" y="${y+28}" text-anchor="middle" font-weight="600">${l}</text>`).join('')}`;
+  return{p:'A pendulum swings back and forth between A and C. At which point is it moving the fastest?',fig:wrapSVG(320,175,inner),o:['Point A','Point B','Point C','All the same'],c:'Point B',why:'A pendulum stops for an instant at each end of its swing (A and C) and moves fastest at the bottom (B).'}}],
+ ['Gear and belt combos','compound gear train shared shaft direction',()=>{const cw=R()<.5,crossed=R()<.5;const r1=32,r2=40,x1=60,x2=x1+r1+r2+6,y=80,x3=300,r3=22;
+  const belt=crossed?`<line x1="${x2}" y1="${y-18}" x2="${x3}" y2="${y+r3}" stroke="currentColor" stroke-width="2"/><line x1="${x2}" y1="${y+18}" x2="${x3}" y2="${y-r3}" stroke="currentColor" stroke-width="2"/>`:`<line x1="${x2}" y1="${y-18}" x2="${x3}" y2="${y-r3}" stroke="currentColor" stroke-width="2"/><line x1="${x2}" y1="${y+18}" x2="${x3}" y2="${y+r3}" stroke="currentColor" stroke-width="2"/>`;
+  const inner=belt+gearSVG(x1,y,r1,'1')+gearSVG(x2,y,r2,'')+`<circle cx="${x2}" cy="${y}" r="18" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/><text x="${x2}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="600">2</text><circle cx="${x3}" cy="${y}" r="${r3}" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><text x="${x3}" y="${y+5}" text-anchor="middle" font-weight="600">3</text>`+rotArrow(x1,y,r1,cw);
+  const g2cw=!cw,p3cw=crossed?!g2cw:g2cw;const c=DIR[p3cw?0:1];
+  return{p:`Gear 1 turns ${cw?'clockwise':'counterclockwise'}. Gear 2 and the small pulley on top of it share one shaft. Which way does pulley 3 turn?`,fig:wrapSVG(340,170,inner),o:['Clockwise','Counterclockwise','It cannot turn'],c,why:`Gear 2 turns opposite gear 1 (${g2cw?'clockwise':'counterclockwise'}). The pulley on the same shaft turns the same way as gear 2. The ${crossed?'crossed belt reverses':'open belt keeps'} the direction, so pulley 3 turns ${c.toLowerCase()}.`}}],
+];
+function lever(w1,d1,w2,d2){const u=36,cx=200,y=70;let ticks='';for(let i=-4;i<=4;i++)ticks+=`<line x1="${cx+i*u}" y1="${y}" x2="${cx+i*u}" y2="${y+6}" stroke="var(--mute)"/>`+(i?`<text x="${cx+i*u}" y="${y+20}" text-anchor="middle" font-size="11" fill="var(--mute)">${Math.abs(i)}</text>`:'');
+ const box=(x,lab)=>`<rect x="${x-20}" y="${y-36}" width="40" height="34" rx="3" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><text x="${x}" y="${y-14}" text-anchor="middle" font-size="12" font-weight="600">${lab}${lab==='?'?'':' lb'}</text>`;
+ return wrapSVG(400,120,`<line x1="${cx-4*u-10}" y1="${y}" x2="${cx+4*u+10}" y2="${y}" stroke="currentColor" stroke-width="4"/>${ticks}<path d="M${cx} ${y+2}L${cx-14} ${y+30}L${cx+14} ${y+30}z" fill="var(--green)"/>${box(cx-d1*u,w1)}${box(cx+d2*u,w2)}<text x="${cx}" y="${y+46}" text-anchor="middle" font-size="11" fill="var(--mute)">distance from pivot (ft)</text>`)}
+function pulley(n,W){const top=14,inner=[];inner.push(`<line x1="40" y1="${top}" x2="260" y2="${top}" stroke="currentColor" stroke-width="3"/>`);
+ if(n===1){inner.push(`<line x1="150" y1="${top}" x2="150" y2="40" stroke="currentColor" stroke-width="2"/><circle cx="150" cy="56" r="16" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><line x1="134" y1="56" x2="134" y2="140" stroke="currentColor" stroke-width="2"/><line x1="166" y1="56" x2="166" y2="120" stroke="currentColor" stroke-width="2"/><rect x="114" y="140" width="40" height="34" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><text x="134" y="162" text-anchor="middle" font-size="12" font-weight="600">${W} lb</text><line x1="166" y1="120" x2="166" y2="150" stroke="var(--green)" stroke-width="2.5" marker-end="url(#mh)"/><text x="176" y="146" font-size="12" font-weight="600" fill="var(--green)">F</text>`)}
+ else{const xs=[...Array(n)].map((_,i)=>110+i*(80/(n-1||1)));xs.forEach(x=>inner.push(`<line x1="${x}" y1="58" x2="${x}" y2="118" stroke="currentColor" stroke-width="2"/>`));
+  inner.push(`<rect x="96" y="${top}" width="108" height="44" rx="6" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><text x="150" y="${top+28}" text-anchor="middle" font-size="11" fill="var(--mute)">fixed pulleys</text><rect x="96" y="118" width="108" height="26" rx="6" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><text x="150" y="135" text-anchor="middle" font-size="11" fill="var(--mute)">moving pulleys</text><line x1="150" y1="144" x2="150" y2="154" stroke="currentColor" stroke-width="2"/><rect x="128" y="154" width="44" height="30" fill="var(--greenbg)" stroke="currentColor" stroke-width="1.5"/><text x="150" y="174" text-anchor="middle" font-size="12" font-weight="600">${W} lb</text><line x1="204" y1="36" x2="236" y2="36" stroke="currentColor" stroke-width="2"/><line x1="236" y1="36" x2="236" y2="90" stroke="var(--green)" stroke-width="2.5" marker-end="url(#mh)"/><text x="244" y="80" font-size="12" font-weight="600" fill="var(--green)">F</text><text x="60" y="94" font-size="11" fill="var(--mute)">${n} ropes</text>`)}
+ return wrapSVG(300,192,inner.join(''))}
+function genMech(n){const out=[];const w=[[0,6],[1,2],[2,5],[3,6],[4,5],[5,5],[6,3],[7,3],[8,3],[9,3],[10,2],[11,2]];const order=shuffle(w.flatMap(([i,k])=>Array(k).fill(MECH[i]))).slice(0,n);
+ for(const [topic,skill,g] of order){const q=g();out.push({topic,skill,prompt:q.p,fig:q.fig,opts:q.o,ans:q.o.indexOf(q.c),why:q.why})}return out}
+
+/* ---------- test definition (counts and times as reported by prep providers) ---------- */
+const DEF=[
+ {id:'comp',name:'Numerical Computation',n:30,mins:30,note:'Fractions, decimals, percents, whole numbers by hand'},
+ {id:'ser',name:'Numerical Reasoning',n:20,mins:22,note:'Number series: find the next number'},
+ {id:'read',name:'Reading Comprehension',n:42,mins:25,note:'21 short passages, 2 questions each'},
+ {id:'fold',name:'Paper Folding',n:30,mins:30,note:'Straight, diagonal and multi-step folds'},
+ {id:'mech',name:'Mechanical Reasoning',n:45,mins:30,note:'Gears, levers, pulleys, belts'},
+];
+function build(seed){R=rng(seed);const s={};
+ s.comp=genComp(30);s.ser=genSer(20);s.fold=genFold(30);s.mech=genMech(45);
+ s.read=READ.flatMap((p,pi)=>p.qs.map(q=>({...q,p:pi})));
+ R=Math.random;return s}
+
+/* ---------- state ---------- */
+let S=load()||fresh();
+function fresh(){return{seed:Math.floor(Math.random()*1e9),stage:'start',plan:DEF.map(d=>d.id),pi:0,cur:0,ans:{},flag:{},left:Object.fromEntries(DEF.map(d=>[d.id,d.mins*60])),done:{},only:false}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let Q=build(S.seed);
+const app=document.getElementById('app');
+let tick=null;
+const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const study=q=>`<a class="study" href="https://www.google.com/search?q=${encodeURIComponent(q.skill+' tutorial')}" target="_blank" rel="noopener">Study: ${esc(q.skill)} ↗</a>`;
+const D=id=>DEF.find(d=>d.id===id);
+const optHTML=(q,i)=>q.pics?q.opts[i]:esc(q.opts[i]);
+
+function render(){clearInterval(tick);({start,test,between,results})[S.stage]()}
+function start(){
+ app.innerHTML=`<div class="wrap"><div class="sheet">
+ <h1>GAN Practice Test</h1>
+ <p>Built for the Fort Wayne Electrical JATC, which ranks applicants with the GAN aptitude test. Every restart makes a brand-new set of math, folding and mechanical questions.</p>
+ <div class="secs">${DEF.map(d=>`<div class="sec"><b>${d.n}</b><strong>${d.name}</strong><span class="mute small">${d.mins} min · ${d.note}</span><button data-only="${d.id}">Practice this one</button></div>`).join('')}</div>
+ <div class="rule"></div>
+ <h3>Before you start</h3>
+ <ul class="rules">
+ <li>No calculator. Have scratch paper and a pencil.</li>
+ <li>The full test runs about 2 hours 20 minutes. Use "Practice this one" to drill a single section.</li>
+ <li>Answer every question. Leave nothing blank.</li>
+ <li>Math and number-series questions have five choices, like the real test. Fractions are always in lowest terms.</li>
+ <li>Your progress saves in this browser if you close the page.</li>
+ </ul>
+ <p class="small mute">Section lengths and times come from prep providers' descriptions; GAN doesn't publish exact numbers, and each program may differ. Questions are original practice items, not real GAN questions.</p>
+ <div class="row"><button class="pri" id="go">Start full test</button></div>
+ </div></div>`;
+ go.onclick=()=>{S.plan=DEF.map(d=>d.id);S.pi=0;S.cur=0;S.stage='test';save();render()};
+ app.querySelectorAll('[data-only]').forEach(b=>b.onclick=()=>{S.plan=[b.dataset.only];S.pi=0;S.cur=0;S.stage='test';save();render()});
+}
+function test(){
+ const id=S.plan[S.pi],d=D(id),qs=Q[id],q=qs[S.cur],a=S.ans[id]||(S.ans[id]={}),f=S.flag[id]||(S.flag[id]={});
+ const n=Object.keys(a).length,passage=id==='read'?READ[q.p]:null;
+ app.innerHTML=`<div class="bar"><div class="in"><strong>${S.plan.length>1?`Section ${S.pi+1} of ${S.plan.length}: `:''}${d.name}</strong>
+ <span class="clock" id="clk">${fmt(S.left[id])}</span><span>${n} of ${qs.length} answered</span>
+ <span class="row" style="gap:8px"><button id="rst">Restart test</button><button id="fin">Finish section</button></span></div></div>
+ <div class="wrap"><div class="test ${passage?'read':''}">
+ ${passage?`<div class="sheet passage"><span class="tag">Passage ${q.p+1} of ${READ.length}</span><p class="small mute" style="margin:8px 0">Choose the answer that best completes each sentence.</p>${passage.paras.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}
+ <div class="sheet">
+ <div class="row" style="justify-content:space-between"><span class="row" style="gap:8px"><span class="tag">Question ${S.cur+1} of ${qs.length}</span><span class="tag">${esc(q.topic)}</span></span>
+ <button id="flg" style="min-height:36px;padding:4px 12px">${f[S.cur]?'Unflag':'Flag for review'}</button></div>
+ <p class="q">${esc(q.prompt)}${id==='read'?'…':''}</p>
+ ${q.fig?`<div class="fig">${q.fig}</div>`:''}
+ <div class="opts ${q.pics?'pics':''}" role="radiogroup" aria-label="Answer choices">${q.opts.map((o,i)=>`<label class="opt ${a[S.cur]===i?'sel':''}"><input type="radio" name="o" value="${i}" ${a[S.cur]===i?'checked':''}><span class="bub">${L[i]}</span><span>${optHTML(q,i)}</span></label>`).join('')}</div>
+ <div class="nav"><button id="prv" ${S.cur?'':'disabled'}>Previous</button><button class="pri" id="nxt">${S.cur<qs.length-1?'Next':'Review & finish'}</button></div>
+ <div class="rule"></div>
+ <div style="margin:0 0 12px">${study(q)}</div>
+ <p class="small mute" style="margin:0">Answer sheet. Tap a bubble to jump. Dark = answered, yellow dot = flagged.</p>
+ <div class="grid">${qs.map((x,i)=>`<button class="cell ${a[i]!==undefined?'done':''} ${i===S.cur?'cur':''} ${f[i]?'flag':''}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>
+ </div></div></div>`;
+ app.querySelectorAll('input[name=o]').forEach(r=>r.onchange=()=>{a[S.cur]=+r.value;save();render()});
+ app.querySelectorAll('.cell').forEach(c=>c.onclick=()=>{S.cur=+c.dataset.i;save();render()});
+ prv.onclick=()=>{S.cur--;save();render()};
+ nxt.onclick=()=>{if(S.cur<qs.length-1){S.cur++;save();render()}else confirmFinish()};
+ flg.onclick=()=>{f[S.cur]=!f[S.cur];if(!f[S.cur])delete f[S.cur];save();render()};
+ fin.onclick=confirmFinish;rst.onclick=confirmRestart;
+ const clk=document.getElementById('clk');
+ tick=setInterval(()=>{S.left[id]--;clk.textContent=fmt(S.left[id]);clk.classList.toggle('low',S.left[id]<=180);if(S.left[id]%5===0)save();if(S.left[id]<=0){clearInterval(tick);endSection(true)}},1000);
+}
+function modal(title,body,yes,onYes){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h2>${title}</h2>${body}<div class="row"><button id="mn">Cancel</button><button class="pri" id="my">${yes}</button></div></div>`;document.body.appendChild(m);m.querySelector('#mn').onclick=()=>m.remove();m.querySelector('#my').onclick=()=>{m.remove();onYes()};m.querySelector('#my').focus()}
+function confirmRestart(){modal('Restart the test?','<p>This clears every answer, resets the clocks and makes a brand-new set of questions.</p>','Restart test',()=>{clearInterval(tick);S=fresh();Q=build(S.seed);save();render()})}
+function confirmFinish(){const id=S.plan[S.pi],a=S.ans[id]||{},blank=Q[id].length-Object.keys(a).length;
+ modal('Finish this section?',`<p>${blank?`<strong>${blank} unanswered.</strong> Guess on these rather than leave them blank.`:'Every question is answered.'}</p><p class="mute small">${fmt(S.left[id])} left. You can't come back after finishing.</p>`,'Finish section',()=>endSection(false))}
+function endSection(timeUp){const id=S.plan[S.pi];S.done[id]={timeUp,used:D(id).mins*60-Math.max(0,S.left[id])};
+ if(S.pi<S.plan.length-1){S.stage='between'}else S.stage='results';save();render()}
+function between(){const nx=D(S.plan[S.pi+1]);
+ app.innerHTML=`<div class="wrap"><div class="sheet"><h1>Section done</h1><p>Next up: <strong>${nx.name}</strong>, ${nx.n} questions in ${nx.mins} minutes. ${esc(nx.note)}.</p><p class="mute">Take a short breather if you need one. Scores come at the end.</p>
+ <div class="row"><button class="pri" id="go">Start next section</button><button id="sk">Stop here and see results</button></div></div></div>`;
+ go.onclick=()=>{S.pi++;S.cur=0;S.stage='test';save();render()};
+ sk.onclick=()=>{S.stage='results';save();render()};
+}
+function score(id){const a=S.ans[id]||{};let c=0;const by={};Q[id].forEach((q,i)=>{const ok=a[i]===q.ans;if(ok)c++;const t=by[q.topic]||(by[q.topic]={c:0,n:0,skill:q.skill});t.n++;if(ok)t.c++});return{c,n:Q[id].length,by}}
+function results(){
+ const taken=DEF.filter(d=>S.done[d.id]);const R2=taken.map(d=>({d,r:score(d.id)}));
+ const txt=R2.map(({d,r})=>`${d.name}: ${r.c}/${r.n}\n`+Object.entries(r.by).map(([k,v])=>`  ${k}: ${v.c}/${v.n}`).join('\n')).join('\n');
+ app.innerHTML=`<div class="wrap"><div class="sheet">
+ <h1>Your results</h1>
+ <p class="mute">Practice scores show where to study. GAN ranks applicants rather than using a pass mark, so every extra point helps.</p>
+ <div class="score">${R2.map(({d,r})=>`<div class="sec"><span class="big">${r.c}/${r.n}</span><strong>${d.name}</strong><span class="mute small">${Math.round(r.c/r.n*100)}% · ${fmt(S.done[d.id].used)} used${S.done[d.id].timeUp?' · time ran out':''}</span></div>`).join('')}</div>
+ ${R2.map(({d,r})=>`<h3 style="margin-top:18px">${d.name} by type</h3>${Object.entries(r.by).map(([k,v])=>`<div class="tr"><span>${esc(k)}</span><span class="meter"><i class="${v.c/v.n<.6?'weak':''}" style="width:${v.c/v.n*100}%"></i></span><span>${v.c}/${v.n}</span></div>`).join('')}`).join('')}
+ <p class="small mute">Red bars are under 60%: study those first.</p>
+ <div class="row"><button class="pri" id="cp">Copy results to send Claude</button><button id="again">Restart with new questions</button><button id="home">Back to sections</button><span id="cpm" class="small mute" aria-live="polite"></span></div>
+ <div class="rule"></div>
+ <div class="row" style="justify-content:space-between"><h2>Answer review</h2><label class="row small"><input type="checkbox" id="only" ${S.only?'checked':''} style="width:20px;height:20px"> Missed only</label></div>
+ ${R2.map(({d})=>`<h3 style="margin-top:16px">${d.name}</h3>`+Q[d.id].map((q,i)=>{const u=(S.ans[d.id]||{})[i],ok=u===q.ans;if(S.only&&ok)return'';
+  const show=j=>q.pics?`${L[j]}`:`${L[j]}. ${esc(q.opts[j])}`;
+  return`<div class="rev ${ok?'':'wrong'}"><span class="tag">${esc(q.topic)}</span><p class="q" style="font-size:16px">${i+1}. ${esc(q.prompt)}</p>${q.fig?`<div class="fig">${q.fig}</div>`:''}${q.pics?`<div class="opts pics">${q.opts.map((o,j)=>`<div class="opt ${j===q.ans?'sel':''}"><span class="bub">${L[j]}</span>${o}</div>`).join('')}</div>`:''}
+  <p class="small" style="margin:8px 0 4px">${ok?`<span class="ok">Correct: ${show(q.ans)}</span>`:`<span class="no">Your answer: ${u===undefined?'blank':show(u)}</span> · <span class="ok">Correct: ${show(q.ans)}</span>`}</p>
+  <p class="small" style="margin:6px 0 10px">${esc(q.why)}</p>${study(q)}</div>`}).join('')).join('')}
+ </div></div>`;
+ cp.onclick=async()=>{try{await navigator.clipboard.writeText('GAN practice test results\n'+txt);cpm.textContent='Copied. Paste it into the chat.'}catch(e){cpm.textContent='Copy blocked. Screenshot this page instead.'}};
+ again.onclick=confirmRestart;
+ home.onclick=()=>{S=fresh();Q=build(S.seed);save();render()};
+ only.onchange=()=>{S.only=only.checked;save();render()};
+}
+window.__build=build;
+render();
+}
+</script></body></html>
